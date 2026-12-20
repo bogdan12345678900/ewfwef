@@ -1,0 +1,38 @@
+{% extends "crew/base.html" %}
+{% block title %}Вакансии для моряков — SeaCrew{% endblock %}
+{% block content %}
+<section class="page wrap">
+  <h1>Вакансии для моряков</h1>
+  <form class="chart chart--light" method="get" aria-label="Фильтр вакансий">
+    <label>Должность {{ form.rank }}</label>
+    <label>Тип судна {{ form.vessel_type }}</label>
+    <label>Оклад от, USD {{ form.min_salary }}</label>
+    <button class="btn btn--navy" type="submit">Применить</button>
+  </form>
+
+  <p class="count">Найдено: {{ total }}{% if page_obj.has_other_pages %} · страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}{% endif %}</p>
+  <div class="grid">
+    {% for v in vacancies %}{% include "crew/_vacancy_card.html" %}{% empty %}
+      <p class="empty">По этим условиям вакансий нет. Снимите часть фильтров или <a href="{% url 'apply' %}">оставьте анкету</a> — мы свяжемся, когда появится подходящая.</p>
+    {% endfor %}
+  </div>
+
+  {% if page_obj.has_other_pages %}
+  <nav class="pager" aria-label="Страницы вакансий">
+    {% if page_obj.has_previous %}
+      <a class="btn btn--navy" href="?{% if query_no_page %}{{ query_no_page }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">← Назад</a>
+    {% endif %}
+    {% for n in page_obj.paginator.page_range %}
+      {% if n == page_obj.number %}
+        <span class="pager__cur" aria-current="page">{{ n }}</span>
+      {% else %}
+        <a class="pager__link" href="?{% if query_no_page %}{{ query_no_page }}&amp;{% endif %}page={{ n }}">{{ n }}</a>
+      {% endif %}
+    {% endfor %}
+    {% if page_obj.has_next %}
+      <a class="btn btn--navy" href="?{% if query_no_page %}{{ query_no_page }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Вперёд →</a>
+    {% endif %}
+  </nav>
+  {% endif %}
+</section>
+{% endblock %}
